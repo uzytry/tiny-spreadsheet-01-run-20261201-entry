@@ -1,3 +1,8 @@
+// Tiny spreadsheet evaluator for make.fun's formula subset v1: parses each
+// workbook's cells, evaluates every formula (coercion, errors, cycles, dates,
+// lookups) exactly per SPEC, and writes one values.txt per instance.
+// I/O: reads MAKEFUN_INPUT_DIR/<id>/workbook.txt, writes
+// MAKEFUN_OUTPUT_DIR/<id>/values.txt. Fully deterministic, no network.
 import*as F from'fs';
 const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env,[DV,VL,RF,NM,NA,NU,CI]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(c=>({e:c})),isE=v=>v?.e!==undefined,th=v=>{if(isE(v))throw v;return v},fin=x=>x<1/0&&x>-1/0?x:NU,mn=Math.min,mx=Math.max,EP=-2209161600000,W=(l,h,f)=>a=>a.length<l||a.length>h?VL:f(a),TR=/\s*(?:(\d+\.?\d*)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![A-Za-z0-9_.(])|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y,PR={'=':1,'<>':1,'<':1,'>':1,'<=':1,'>=':1,'&':2,'+':3,'-':3,'*':4,'/':4,'^':5},parse=s=>{s=s.trimEnd();let at=0,tk;const ds=[];
 const nx=()=>{if(at>=s.length)return tk=0;TR.lastIndex=at;const m=TR.exec(s);at=TR.lastIndex;const g=m.findIndex((x,j)=>j&&x);tk=' nsrwo'[g]+[,m[1],m[2]?.slice(1,-1).replace(/""/g,'"'),m[3]?.replace(/\$/g,''),m[4]?.toUpperCase(),m[5]][g]};nx();
